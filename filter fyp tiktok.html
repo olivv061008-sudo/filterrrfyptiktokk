@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Filter FYP TikTok — Operasi Himpunan</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #F6E6D5 0%, #FFF7EE 55%, #F9E5D2 100%);
+      color: #563025;
+      margin: 0;
+      padding: 28px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 860px;
+      width: 100%;
+      background: #F6E6D5;
+      border: 3px solid #563025;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 12px 28px rgba(86, 48, 37, 0.16);
+    }
+    .header-box {
+      background: #563025;
+      color: #F6E6D5;
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      border-bottom: 5px solid #DFB342;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.5rem;
+      line-height: 1.35;
+      color: #F6E6D5;
+    }
+    h1 span.accent-pink {
+      color: #F8A5BC;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 0.94rem;
+      color: #F6E6D5;
+      opacity: 0.95;
+    }
+    .pill {
+      display: inline-block;
+      background: #DFB342;
+      color: #563025;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin: 0 2px;
+    }
+    .grid-sets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: #FFFDF9;
+      border: 2px solid #563025;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 0 #DFB342;
+    }
+    .card-title {
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #563025;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px dashed #DFB342;
+      padding-bottom: 8px;
+    }
+    .set-label {
+      background: #CF6381;
+      color: #F6E6D5;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .set-label.gold {
+      background: #DFB342;
+      color: #563025;
+    }
+    .tag-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #F6E6D5;
+      border: 1.5px solid #563025;
+      border-radius: 999px;
+      padding: 7px 13px;
+      margin: 5px 4px 2px 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #563025;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tag-option:hover {
+      background: #DFB342;
+    }
+    .tag-option input {
+      accent-color: #CF6381;
+      cursor: pointer;
+      transform: scale(1.1);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    button {
+      padding: 11px 20px;
+      border: 2px solid #563025;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.94rem;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+    .btn-filter {
+      background: #CF6381;
+      color: #FFFDF9;
+      box-shadow: 0 3px 0 #563025;
+    }
+    .btn-filter:hover {
+      background: #B84F6C;
+    }
+    .btn-clear {
+      background: #DFB342;
+      color: #563025;
+      box-shadow: 0 3px 0 #563025;
+    }
+    .btn-clear:hover {
+      background: #CFA232;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .result-box {
+      background: #FFFDF9;
+      border: 2px solid #563025;
+      border-top: 6px solid #CF6381;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .result-box.union-card {
+      border-top-color: #DFB342;
+    }
+    .result-box.diff-card {
+      border-top-color: #563025;
+    }
+    .result-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 1rem;
+      color: #563025;
+    }
+    .badge {
+      display: inline-block;
+      background: #CF6381;
+      color: #FFFDF9;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .union-card .badge {
+      background: #DFB342;
+      color: #563025;
+    }
+    .diff-card .badge {
+      background: #563025;
+      color: #F6E6D5;
+    }
+    .tag-list {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #563025;
+      font-weight: 600;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    h3.section-title {
+      margin: 0;
+      color: #563025;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 2px solid #563025;
+      background: #FFFDF9;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      background: #563025;
+      color: #F6E6D5;
+      padding: 11px 12px;
+      text-align: left;
+      font-weight: 700;
+    }
+    td {
+      border-top: 1px solid #E5D1BC;
+      padding: 10px 12px;
+      text-align: left;
+      color: #563025;
+    }
+    tr:nth-child(even) td {
+      background: #FBF1E6;
+    }
+    .tag-chip {
+      display: inline-block;
+      background: #F6E6D5;
+      border: 1px solid #563025;
+      color: #563025;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    .status-fyp {
+      background: #CF6381;
+      color: #FFFDF9;
+    }
+    .status-a {
+      background: #DFB342;
+      color: #563025;
+    }
+    .status-b {
+      background: #563025;
+      color: #F6E6D5;
+    }
+    .status-none {
+      background: #EAD9C7;
+      color: #563025;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-box">
+      <h1>Simulasi Filter <span class="accent-pink">FYP TikTok</span><br>Operasi Himpunan &amp; Irisan Preferensi</h1>
+      <p class="subtitle">
+        Menghubungkan <span class="pill">Himpunan A (Minat)</span> dan <span class="pill">Himpunan B (Trending)</span>
+      </p>
+    </div>
+
+    <div class="grid-sets">
+      <div class="card">
+        <div class="card-title">
+          <span>Minat Pengguna</span>
+          <span class="set-label">Himpunan A</span>
+        </div>
+        <div id="setAChoices"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>Konten Trending</span>
+          <span class="set-label gold">Himpunan B</span>
+        </div>
+        <div id="setBChoices"></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-filter" onclick="updateSimulation()">Terapkan Filter Himpunan</button>
+      <button class="btn-clear" onclick="resetTags()">Reset Pilihan Tag</button>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-box">
+        <h3>Irisan (A &cap; B)</h3>
+        <div class="badge" id="countIntersection">0 Tag</div>
+        <div class="tag-list" id="listIntersection">-</div>
+      </div>
+      <div class="result-box union-card">
+        <h3>Gabungan (A &cup; B)</h3>
+        <div class="badge" id="countUnion">0 Tag</div>
+        <div class="tag-list" id="listUnion">-</div>
+      </div>
+      <div class="result-box diff-card">
+        <h3>Selisih (B - A)</h3>
+        <div class="badge" id="countDiffBA">0 Tag</div>
+        <div class="tag-list" id="listDiffBA">-</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h3 class="section-title">Daftar Video Contoh &amp; Status Kecocokan FYP</h3>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Judul Video Contoh</th>
+            <th>Tag</th>
+            <th>Status Himpunan</th>
+          </tr>
+        </thead>
+        <tbody id="videoTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const allTags = ["#coding", "#musik", "#kuliner", "#komedi", "#edukasi", "#film"];
+
+    const sampleVideos = [
+      { title: "Latihan Koding Singkat buat Pemula", tag: "#coding" },
+      { title: "Playlist Lagu After that One Person", tag: "#musik" },
+      { title: "Hidden Gem Jajanan di Indralaya yang Worth It", tag: "#kuliner" },
+      { title: "POV: Rapat, Tugas, Deadline Datang Barengan", tag: "#komedi" },
+      { title: "Belajar Himpunan Tanpa Bikin Otak Ngebul", tag: "#edukasi" },
+      { title: "Rekomendasi Horor Plot Twist yang Mind-Blowing", tag: "#film" }
+    ];
+
+    function renderTagChoices() {
+      const containerA = document.getElementById("setAChoices");
+      const containerB = document.getElementById("setBChoices");
+      containerA.innerHTML = "";
+      containerB.innerHTML = "";
+
+      allTags.forEach((tag, idx) => {
+        const checkedA = (idx === 0 || idx === 1 || idx === 4) ? "checked" : "";
+        const checkedB = (idx === 1 || idx === 2 || idx === 3) ? "checked" : "";
+
+        containerA.innerHTML += `
+          <label class="tag-option">
+            <input type="checkbox" class="tag-a" value="${tag}" ${checkedA} />
+            <span>${tag}</span>
+          </label>
+        `;
+
+        containerB.innerHTML += `
+          <label class="tag-option">
+            <input type="checkbox" class="tag-b" value="${tag}" ${checkedB} />
+            <span>${tag}</span>
+          </label>
+        `;
+      });
+    }
+
+    function getSelectedTags(selector) {
+      return Array.from(document.querySelectorAll(selector + ":checked")).map(el => el.value);
+    }
+
+    function updateSimulation() {
+      const setA = getSelectedTags(".tag-a");
+      const setB = getSelectedTags(".tag-b");
+
+      const intersection = setA.filter(tag => setB.includes(tag));
+      const union = Array.from(new Set([...setA, ...setB]));
+      const diffBA = setB.filter(tag => !setA.includes(tag));
+
+      document.getElementById("countIntersection").innerText = `${intersection.length} Tag`;
+      document.getElementById("listIntersection").innerText = intersection.length ? intersection.join(", ") : "Tidak ada irisan";
+
+      document.getElementById("countUnion").innerText = `${union.length} Tag`;
+      document.getElementById("listUnion").innerText = union.length ? union.join(", ") : "Himpunan kosong";
+
+      document.getElementById("countDiffBA").innerText = `${diffBA.length} Tag`;
+      document.getElementById("listDiffBA").innerText = diffBA.length ? diffBA.join(", ") : "Tidak ada selisih";
+
+      const tbody = document.getElementById("videoTableBody");
+      tbody.innerHTML = "";
+
+      sampleVideos.forEach(video => {
+        const inA = setA.includes(video.tag);
+        const inB = setB.includes(video.tag);
+        let statusText = "Di luar A dan B";
+        let statusClass = "status-none";
+
+        if (inA && inB) {
+          statusText = "Irisan (A ∩ B) — Cocok & Trending";
+          statusClass = "status-fyp";
+        } else if (inA) {
+          statusText = "Hanya di Minat (A)";
+          statusClass = "status-a";
+        } else if (inB) {
+          statusText = "Hanya di Trending (B)";
+          statusClass = "status-b";
+        }
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${video.title}</td>
+            <td><span class="tag-chip">${video.tag}</span></td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    function resetTags() {
+      renderTagChoices();
+      updateSimulation();
+    }
+
+    renderTagChoices();
+    updateSimulation();
+  </script>
+</body>
+</html>
